@@ -4,31 +4,33 @@
   "products": [
     {
       "id": "HS-001",
-      "name": "Hot Desk Day Pass",
+      "name": "Window Quiet Hot Desk Day Pass",
       "type": "day_pass",
-      "short_description": "Flexible open-seating workstation for a single day with high-speed fiber Wi-Fi, backup power, and pantry access.",
+      "short_description": "Quiet hot desk near a window with natural daylight, ergonomic chair, high-speed fiber Wi-Fi, backup power, and pantry access for a single day.",
       "price": 1500.0,
       "billing_unit": "per_day",
       "capacity": 1,
       "amenities": [
+        "window_seat",
+        "quiet_zone",
         "fiber_wifi",
         "power_backup",
-        "pantry_access",
-        "open_seating"
+        "pantry_access"
       ]
     },
     {
       "id": "HS-002",
-      "name": "Quiet Focus Zone Day Pass",
+      "name": "Deep Focus Library Zone Day Pass",
       "type": "day_pass",
-      "short_description": "Full-day access to our low-noise library-style work zone designed for deep concentration, coding, or writing with no phone calls allowed.",
+      "short_description": "Low-noise focus desk in our silent library zone with no phone calls allowed, ergonomic seating, power outlets, and fiber internet.",
       "price": 2000.0,
       "billing_unit": "per_day",
       "capacity": 1,
       "amenities": [
-        "fiber_wifi",
         "quiet_zone",
+        "no_calls_zone",
         "ergonomic_chair",
+        "fiber_wifi",
         "power_backup"
       ]
     },
@@ -36,7 +38,7 @@
       "id": "HS-003",
       "name": "Dedicated Desk Monthly",
       "type": "dedicated_desk",
-      "short_description": "Your own assigned desk and ergonomic chair every day of the month, complete with a lockable drawer and 24/7 building access.",
+      "short_description": "Reserved personal desk for the full month with a lockable drawer, ergonomic chair, 24/7 building access, and shared parking availability.",
       "price": 22000.0,
       "billing_unit": "per_month",
       "capacity": 1,
@@ -44,24 +46,31 @@
         "24_7_access",
         "lockable_drawer",
         "fiber_wifi",
-        "meeting_credits"
+        "meeting_credits",
+        "parking_access"
       ]
     },
     {
       "id": "HS-004",
-      "name": "Dual-Monitor Creator Desk",
+      "name": "Window Dual-Monitor Creator Desk",
       "type": "dedicated_desk",
-      "short_description": "Monthly assigned workstation equipped with two 27-inch 4K monitors, USB-C docking station, and studio desk lamp for designers and analysts.",
+      "short_description": "Monthly window-side dedicated workstation equipped with two 27-inch 4K monitors, USB-C docking station, natural light, and 24/7 access.",
       "price": 32000.0,
       "billing_unit": "per_month",
       "capacity": 1,
-      "amenities": ["dual_monitors", "usb_c_dock", "24_7_access", "fiber_wifi"]
+      "amenities": [
+        "window_seat",
+        "dual_monitors",
+        "usb_c_dock",
+        "24_7_access",
+        "fiber_wifi"
+      ]
     },
     {
       "id": "HS-005",
-      "name": "Acoustic Call Booth Pass",
+      "name": "Soundproof Acoustic Call Booth",
       "type": "meeting_room",
-      "short_description": "Soundproof single-person pod ideal for private video calls, client interviews, and focused voice meetings without background noise.",
+      "short_description": "Soundproof single-person phone and video booth for private client calls, remote interviews, and Zoom meetings with zero background noise.",
       "price": 800.0,
       "billing_unit": "per_hour",
       "capacity": 1,
@@ -74,9 +83,9 @@
     },
     {
       "id": "HS-006",
-      "name": "Huddle Room (4 People)",
+      "name": "Glass Huddle Room (4 People)",
       "type": "meeting_room",
-      "short_description": "Compact glass-walled meeting room for up to 4 people featuring a 55-inch 4K presentation screen, HDMI/wireless casting, and whiteboard.",
+      "short_description": "Compact soundproof meeting room for up to 4 people featuring a 55-inch 4K presentation screen, HDMI/wireless casting, and whiteboard.",
       "price": 2500.0,
       "billing_unit": "per_hour",
       "capacity": 4,
@@ -84,14 +93,15 @@
         "4k_display",
         "whiteboard",
         "wireless_casting",
-        "air_conditioning"
+        "air_conditioning",
+        "soundproof"
       ]
     },
     {
       "id": "HS-007",
-      "name": "Strategy Boardroom (10 People)",
+      "name": "Strategy Boardroom with Projector (10 People)",
       "type": "meeting_room",
-      "short_description": "Spacious conference room seating up to 10 with a projector, conference speakerphone, dual glass whiteboards, and complimentary water service.",
+      "short_description": "Spacious conference room seating up to 10 people with an HD projector, conference speakerphone, dual glass whiteboards, and visitor parking.",
       "price": 5000.0,
       "billing_unit": "per_hour",
       "capacity": 10,
@@ -99,51 +109,54 @@
         "projector",
         "conference_audio",
         "whiteboard",
-        "water_service"
+        "parking_access"
       ]
     },
     {
       "id": "HS-008",
-      "name": "Startup Private Office (4 People)",
+      "name": "Private Office for Four with Parking",
       "type": "private_office",
-      "short_description": "Lockable furnished private office for small teams up to 4 members with 24/7 keycard access, custom branding wall, and monthly boardroom hours.",
+      "short_description": "Lockable furnished private office for four team members with reserved parking spots, 24/7 keycard access, and monthly boardroom hours.",
       "price": 85000.0,
       "billing_unit": "per_month",
       "capacity": 4,
       "amenities": [
+        "private_room",
+        "parking_access",
         "lockable_door",
         "24_7_access",
-        "boardroom_credits",
-        "fiber_wifi"
+        "boardroom_credits"
       ]
     },
     {
       "id": "HS-009",
-      "name": "Growth Team Suite (8 People)",
+      "name": "Growth Team Suite with Parking (8 People)",
       "type": "private_office",
-      "short_description": "Enclosed team office suite for up to 8 people with adjustable standing desks, internal whiteboard wall, dedicated VLAN Wi-Fi, and 24/7 access.",
+      "short_description": "Enclosed private team office suite for up to 8 people with adjustable standing desks, whiteboard wall, reserved parking, and dedicated VLAN Wi-Fi.",
       "price": 160000.0,
       "billing_unit": "per_month",
       "capacity": 8,
       "amenities": [
+        "private_room",
+        "parking_access",
         "standing_desks",
         "dedicated_vlan",
-        "24_7_access",
-        "whiteboard"
+        "24_7_access"
       ]
     },
     {
       "id": "HS-010",
-      "name": "Executive Corner Office (6 People)",
+      "name": "Quiet Window Corner Office (6 People)",
       "type": "private_office",
-      "short_description": "Sunlit corner private office for up to 6 team members offering acoustic privacy, ergonomic seating, mail handling, and 24/7 building entry.",
+      "short_description": "Sunlit corner private office with large windows for up to 6 team members offering acoustic privacy, ergonomic seating, and 24/7 building entry.",
       "price": 125000.0,
       "billing_unit": "per_month",
       "capacity": 6,
       "amenities": [
-        "natural_light",
+        "private_room",
+        "window_seat",
+        "quiet_zone",
         "acoustic_privacy",
-        "mail_handling",
         "24_7_access"
       ]
     },
@@ -151,13 +164,14 @@
       "id": "HS-011",
       "name": "Workshop & Seminar Hall (30 People)",
       "type": "event_space",
-      "short_description": "Configurable community event space for up to 30 attendees equipped with dual projectors, wireless microphones, lectern, and catering prep area.",
+      "short_description": "Configurable event and training hall for up to 30 attendees equipped with dual projectors, wireless microphones, guest parking, and catering area.",
       "price": 15000.0,
       "billing_unit": "per_hour",
       "capacity": 30,
       "amenities": [
         "dual_projectors",
         "wireless_mics",
+        "parking_access",
         "catering_area",
         "fiber_wifi"
       ]
@@ -166,7 +180,7 @@
       "id": "HS-012",
       "name": "Smart Gear Locker Monthly",
       "type": "addon",
-      "short_description": "Keycard-accessible metal locker for storing laptops, cameras, chargers, and backpacks safely overnight between coworking sessions.",
+      "short_description": "Keycard-accessible metal storage locker for keeping laptops, monitors, bags, and gear safely overnight between coworking sessions.",
       "price": 2500.0,
       "billing_unit": "per_month",
       "capacity": 1,
@@ -176,7 +190,7 @@
       "id": "HS-013",
       "name": "High-Speed Print & Scan Pack (250 Pages)",
       "type": "addon",
-      "short_description": "Bundle of 250 black-and-white or color laser prints, document scans, and binding access at the member print station.",
+      "short_description": "Monthly bundle of 250 color or black-and-white laser prints, document scanning, and binding access at the member print station.",
       "price": 1800.0,
       "billing_unit": "per_pack",
       "capacity": 1,
@@ -184,15 +198,16 @@
     },
     {
       "id": "HS-014",
-      "name": "Virtual Office & Business Address",
+      "name": "Virtual Office & Reserved Parking Bundle",
       "type": "addon",
-      "short_description": "Prestigious HiveSpace business mailing address with mail sorting, scan-to-email notifications, and 2 day passes per month.",
+      "short_description": "Business mailing address with mail handling, scan-to-email alerts, 2 monthly day passes, and on-demand visitor parking access.",
       "price": 7500.0,
       "billing_unit": "per_month",
       "capacity": 1,
       "amenities": [
         "business_address",
         "mail_notifications",
+        "parking_access",
         "monthly_day_passes"
       ]
     },
@@ -200,7 +215,7 @@
       "id": "HS-015",
       "name": "Pantry Pass (Monthly)",
       "type": "addon",
-      "short_description": "Unlimited freshly brewed doodh patti chai, green tea, and espresso coffee from the HiveSpace pantry—addable to any desk or office plan.",
+      "short_description": "Unlimited freshly brewed doodh patti chai, green tea, and specialty coffee from the HiveSpace pantry—addable to any desk or office plan.",
       "price": 3500.0,
       "billing_unit": "per_month",
       "capacity": 1,

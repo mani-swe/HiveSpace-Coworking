@@ -1,17 +1,17 @@
-# ꙮ HiveSpace Coworking — Product Data & Semantic Search Foundation
+# ꙮ HiveSpace Coworking — Product Data, Embeddings & Hybrid Search
 
-A structured product catalog and semantic embedding pipeline developed for **HiveSpace Coworking** (a modern coworking space). Across **Task 1 (Product Data)** and **Task 2 (Embeddings)**, this repository establishes a realistic, PKR-priced coworking product dataset (`data/products.json`), enforces strict schema and input validation (`src/catalog.py`), generates normalized `384`-dimensional `sentence-transformers` vectors stored in a separate file keyed by product ID (`data/embeddings.json`), and verifies main and failure paths through automated unit tests (`tests/test_catalog.py` and `tests/test_embeddings.py`).
+A structured product catalog, semantic embedding pipeline, and hybrid search engine developed for **HiveSpace Coworking** (a modern coworking space). Across **Task 1 (Product Data)**, **Task 2 (Embeddings)**, and **Task 3 (Hybrid Search)**, this repository establishes a realistic, PKR-priced coworking product dataset (`data/products.json`), enforces strict schema and input validation (`src/catalog.py`), generates normalized `384`-dimensional `sentence-transformers` vectors stored in a separate file keyed by product ID (`data/embeddings.json`), combines lexical keyword matching with dense semantic vector retrieval and metadata filters (`src/hybrid_search.py`), and verifies main and failure paths through automated unit tests (`tests/test_catalog.py`, `tests/test_embeddings.py`, and `tests/test_hybrid_search.py`).
 
 ---
 
 ## 🚀 Features
 
-- **Realistic HiveSpace Product Dataset (`data/products.json`):** Contains 15 realistic coworking offerings priced in **PKR** across six operational categories (`day_pass`, `dedicated_desk`, `meeting_room`, `private_office`, `event_space`, and `addon`), complete with search-ready natural-language descriptions, capacities, billing units, and structured amenity tags.
+- **Realistic HiveSpace Product Dataset (`data/products.json`):** Contains 15 realistic coworking offerings priced in **PKR** across six operational categories (`day_pass`, `dedicated_desk`, `meeting_room`, `private_office`, `event_space`, and `addon`), enriched with real coworking search language (e.g., *"quiet hot desk near a window"*, *"private office for four with parking"*), capacities, billing units, and structured amenity tags.
 - **Schema & Value Catalog Validator (`src/catalog.py`):** Validates catalog files for existence, non-empty JSON structure, required fields (`id`, `name`, `type`, `short_description`, `price`, `billing_unit`, `capacity`, `amenities`), strict data types (rejecting boolean-as-int edge cases), duplicate IDs, positive pricing, and valid capacities.
 - **Semantic Embedding Builder (`src/embeddings.py`):** Constructs clean semantic text representations from validated coworking items and generates L2-normalized `384`-dimensional vectors using `sentence-transformers` (`all-MiniLM-L6-v2`), saving them separately in `data/embeddings.json` keyed by product ID (`HS-001` through `HS-015`).
-- **Safe Error Handling & Query Guardrails (`CatalogValidationError`):** Catches missing files, empty/malformed JSON, negative prices, unsupported product types, blank embedding inputs, and empty search queries with clear, actionable error messages instead of unhandled crashes.
-- **Baseline Keyword & Category Filter (`filter_products`):** Provides deterministic filtering by query string and optional `product_type` across product names, descriptions, and amenity tags as a verified baseline ahead of hybrid semantic ranking.
-- **Automated Unit Test Suites (`tests/test_catalog.py`, `tests/test_embeddings.py`):** Covers both happy paths (loading the 15-item HiveSpace catalog, filtering add-ons, building embedding text and 384-dim ID-keyed vectors) and failure paths (empty files, negative prices, blank embedding strings, and invalid product records) using Python's built-in `unittest` framework.
+- **Hybrid Search Retriever (`src/hybrid_search.py`):** Runs both lexical keyword scoring (`compute_keyword_score`) and cosine semantic similarity (`compute_semantic_score`) over the HiveSpace listings, merges them via weighted linear interpolation (`hybrid_score = alpha * semantic_score + (1 - alpha) * keyword_score`, default `alpha = 0.65`), and supports structured metadata filtering (`product_type`, `min_capacity`, `max_price`).
+- **Safe Error Handling & Query Guardrails (`CatalogValidationError`):** Catches missing files, empty/malformed JSON, negative prices, unsupported product types, blank embedding inputs, invalid `alpha` weights, missing product vectors, and empty search queries with clear, actionable error messages instead of unhandled crashes.
+- **Automated Unit Test Suites (`tests/test_catalog.py`, `tests/test_embeddings.py`, `tests/test_hybrid_search.py`):** Covers both happy paths (loading the 15-item HiveSpace catalog, filtering add-ons, building embedding text and 384-dim ID-keyed vectors, hybrid ranking and metadata filtering) and failure paths (empty files, negative prices, blank embedding strings, invalid hybrid weights, and missing vector entries) using Python's built-in `unittest` framework.
 
 ---
 
@@ -19,7 +19,7 @@ A structured product catalog and semantic embedding pipeline developed for **Hiv
 
 - **Language:** Python 3.10+ (tested on Python 3.14)
 - **Embedding Model & Library:** `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dimensional normalized embeddings)
-- **Standard Library Modules:** `json`, `pathlib`, `typing`, `unittest`, `tempfile`
+- **Standard Library Modules:** `json`, `math`, `re`, `pathlib`, `typing`, `unittest`, `tempfile`
 - **Data Storage Format:** Structured UTF-8 JSON (`data/products.json` & `data/embeddings.json`)
 
 ---
@@ -71,43 +71,52 @@ python -m pip install sentence-transformers
 
 ## 📚 Catalog Schema & Product Categories
 
-Every item in `data/products.json` follows a strict schema tailored for downstream semantic retrieval:
+Every item in `data/products.json` follows a strict schema tailored for downstream lexical and semantic retrieval:
 
 | Field | Type | Description | Example |
 | :--- | :--- | :--- | :--- |
 | `id` | `str` | Unique product identifier | `"HS-001"` |
-| `name` | `str` | Customer-facing offering title | `"Hot Desk Day Pass"` |
+| `name` | `str` | Customer-facing offering title | `"Window Quiet Hot Desk Day Pass"` |
 | `type` | `str` | Allowed coworking category | `"day_pass"` |
-| `short_description` | `str` | Natural-language summary for semantic matching | `"Flexible open-seating workstation..."` |
+| `short_description` | `str` | Natural-language summary for keyword & semantic matching | `"Quiet hot desk near a window with natural daylight..."` |
 | `price` | `int \| float` | Positive rate in `PKR` | `1500.0` |
 | `billing_unit` | `str` | Pricing cadence (`per_hour`, `per_day`, `per_month`, `per_pack`) | `"per_day"` |
 | `capacity` | `int` | Seating/user capacity (`>= 1`) | `1` |
-| `amenities` | `list[str]` | Structured feature tags | `["fiber_wifi", "power_backup"]` |
+| `amenities` | `list[str]` | Structured feature tags | `["window_seat", "quiet_zone", "fiber_wifi"]` |
 
 ### Included Categories (`ALLOWED_TYPES`)
 
-1. **`day_pass`** — Hot Desk Day Pass, Quiet Focus Zone Day Pass
-2. **`dedicated_desk`** — Dedicated Desk Monthly, Dual-Monitor Creator Desk
-3. **`meeting_room`** — Acoustic Call Booth Pass, Huddle Room (4 People), Strategy Boardroom (10 People)
-4. **`private_office`** — Startup Private Office (4 People), Growth Team Suite (8 People), Executive Corner Office (6 People)
+1. **`day_pass`** — Window Quiet Hot Desk Day Pass, Deep Focus Library Zone Day Pass
+2. **`dedicated_desk`** — Dedicated Desk Monthly, Window Dual-Monitor Creator Desk
+3. **`meeting_room`** — Soundproof Acoustic Call Booth, Glass Huddle Room (4 People), Strategy Boardroom with Projector (10 People)
+4. **`private_office`** — Private Office for Four with Parking, Growth Team Suite with Parking (8 People), Quiet Window Corner Office (6 People)
 5. **`event_space`** — Workshop & Seminar Hall (30 People)
-6. **`addon`** — Smart Gear Locker Monthly, High-Speed Print & Scan Pack (250 Pages), Virtual Office & Business Address, Pantry Pass (Monthly)
+6. **`addon`** — Smart Gear Locker Monthly, High-Speed Print & Scan Pack (250 Pages), Virtual Office & Reserved Parking Bundle, Pantry Pass (Monthly)
 
 ---
 
-## 🧩 Embedding Input Construction
+## 🧩 Embedding Input & Hybrid Scoring Design
 
+### 1. Embedding Input Construction (`src/embeddings.py`)
 Before generating vector embeddings from `data/products.json` (`HS-001` through `HS-015`), each coworking product is converted into a single structured text string representing what a member searches for semantically:
 
-### Included in Embedding Text (Semantic Meaning)
-- **`name`** — Product title (e.g., *Quiet Focus Zone Day Pass*, *Strategy Boardroom (10 People)*, *Pantry Pass (Monthly)*).
-- **`short_description`** — Natural-language description of how the space or add-on is used (quiet focus, team meetings, client calls, monthly desk, or pantry perks).
-- **`amenities`** — Feature tags formatted cleanly (e.g., `fiber_wifi`, `quiet_zone`, `projector`, `soundproof`, `unlimited_chai`).
-- **`type` & Contextual Cadence/Capacity** — Category context (`day_pass`, `dedicated_desk`, `meeting_room`, `private_office`, `event_space`, `addon`) along with human-readable capacity and billing cadence (e.g., `4 people`, `per_hour` or `per_month`) so queries like *"meeting room for 4"* or *"monthly pass"* align naturally with product intent.
+- **Included in Embedding Text (Semantic Meaning):**
+  - **`name`** — Product title (e.g., *Window Quiet Hot Desk Day Pass*, *Private Office for Four with Parking*).
+  - **`short_description`** — Natural-language description of how the space or add-on is used (quiet focus near a window, team meetings with projector, private office with parking, or pantry perks).
+  - **`amenities`** — Feature tags formatted cleanly (e.g., `window_seat`, `quiet_zone`, `parking_access`, `projector`, `soundproof`, `unlimited_chai`).
+  - **`type` & Contextual Cadence/Capacity** — Category context along with human-readable capacity and billing cadence (e.g., `4 people`, `per_hour` or `per_month`) so queries like *"private office for four"* or *"monthly pass"* align naturally with product intent.
+- **Excluded from Embedding Text (Metadata & Non-Semantic Identifiers):**
+  - **`id`** (`HS-001`, etc.) — Internal identifier with no semantic meaning for natural-language queries.
+  - **Raw `price` (`PKR` numeric value)** — Kept as a structured metadata filter (`max_price`) rather than embedded directly as raw numbers, avoiding noisy vector matches on numeric digits while preserving exact PKR pricing (`800` to `160,000` PKR) for filtering and display.
 
-### Excluded from Embedding Text (Metadata & Non-Semantic Identifiers)
-- **`id`** (`HS-001`, etc.) — Internal identifier with no semantic meaning for natural-language queries.
-- **Raw `price` (`PKR` numeric value)** — Kept as metadata/filter attribute rather than embedded directly as raw numbers, avoiding noisy vector matches on numeric digits while preserving exact PKR pricing (`1,500` to `160,000` PKR) for filtering and display.
+### 2. Hybrid Score Merging (`src/hybrid_search.py`)
+Each candidate listing that satisfies optional metadata filters (`product_type`, `min_capacity`, `max_price`) is scored across two normalized `[0.0, 1.0]` signals:
+
+- **Keyword Score (`compute_keyword_score`):** Computes normalized token overlap across `name`, `short_description`, `type`, `billing_unit`, and `amenities`, plus a `+0.15` exact phrase-match bonus (capped at `1.0`).
+- **Semantic Score (`compute_semantic_score`):** Computes cosine similarity between the query vector and precomputed product vector in `data/embeddings.json`, mapped from `[-1.0, 1.0]` to `[0.0, 1.0]`.
+- **Combined Hybrid Score:**
+
+  $$\text{hybrid\_score} = \alpha \cdot \text{semantic\_score} + (1 - \alpha) \cdot \text{keyword\_score} \quad (\text{default } \alpha = 0.65)$$
 
 ---
 
@@ -137,13 +146,26 @@ python -m src.embeddings
 - Loads `data/products.json`, encodes all 15 coworking offerings using `all-MiniLM-L6-v2`, writes normalized `384`-dimensional vectors to `data/embeddings.json` under `vectors_by_id`, and prints a sample `embedding_text` and vector preview.
 - If input data is missing or empty, prints `[ERROR] <clear reason>` and exits cleanly with status code `1`.
 
-### 3. Run the Unit Test Suites
+### 3. Run Hybrid Search Demo Queries (Task 3)
+
+```bash
+python -m src.hybrid_search
+```
+
+**Expected Output:**
+
+- Runs sample coworking queries (`"quiet hot desk near a window"` and `"private office for four with parking"`) across the 15 listings and prints top-ranked matches with `hybrid_score`, `semantic_score`, `keyword_score`, and PKR pricing:
+  - `'quiet hot desk near a window'` → Ranks `HS-001` (*Window Quiet Hot Desk Day Pass*, PKR 1,500 `per_day`, `hybrid=0.8436`) at #1.
+  - `'private office for four with parking'` → Ranks `HS-008` (*Private Office for Four with Parking*, PKR 85,000 `per_month`, `hybrid=0.9276`) at #1.
+
+### 4. Run the Unit Test Suites
 
 Run individual test modules or discover all tests across the repository:
 
 ```bash
 python -m tests.test_catalog
 python -m tests.test_embeddings
+python -m tests.test_hybrid_search
 ```
 
 *(Or run the full test suite at once:)*
@@ -154,7 +176,7 @@ python -m unittest discover -s tests -v
 
 **Expected Output:**
 
-- Executes all 8 unit tests (4 catalog tests + 4 embedding tests) covering main paths and failure paths, reporting `Ran 8 tests ... OK`.
+- Executes all 15 unit tests (4 catalog tests + 4 embedding tests + 7 hybrid search tests) covering main paths and failure paths, reporting `Ran 15 tests ... OK`.
 
 ---
 
@@ -168,13 +190,18 @@ python -m unittest discover -s tests -v
 - **Decision:** Store generated `sentence-transformers` embeddings in a separate JSON file (`data/embeddings.json`) keyed by product ID (`vectors_by_id["HS-001"]`, etc.) rather than embedding vectors inline inside `data/products.json`.
 - **Trade-off:** Keeping `data/products.json` clean and human-readable lets you re-run or swap embedding models and rebuild `data/embeddings.json` without touching product pricing or catalog records. The trade-off is maintaining two linked files and joining them by product `id` during search.
 
+### Task 3 — Weighted Hybrid Score Merging + Metadata Filtering (`src/hybrid_search.py`)
+- **Decision:** Combine dense semantic cosine similarity (`alpha = 0.65`) with lexical token/phrase overlap (`1 - alpha = 0.35`) and apply structured metadata filters (`product_type`, `min_capacity`, `max_price`) prior to ranking.
+- **Trade-off:** Pure semantic search captures paraphrased intent (e.g., *"quiet focus space"*) but can underweight exact amenities or capacity words, whereas pure keyword search misses synonyms. Blending both signals improves precision on specific coworking requirements (like *"window"* or *"parking"*) while retaining semantic recall. The trade-off is requiring `data/embeddings.json` to be regenerated whenever `data/products.json` text changes, and tuning `alpha` as the catalog grows.
+
 ---
 
 ## 📋 Project Progress Summary
 
 - **Task 1 (Product Data) — Completed:** Built a 15-item PKR-priced HiveSpace Coworking product dataset (`data/products.json`), strict catalog/query validator (`src/catalog.py`), baseline keyword/type filter, and unit tests (`tests/test_catalog.py`).
 - **Task 2 (Embeddings) — Completed:** Built semantic text construction and `all-MiniLM-L6-v2` vector generation (`src/embeddings.py`), persisted `384`-dimensional embeddings keyed by product ID (`data/embeddings.json`), and verified main and failure paths (`tests/test_embeddings.py`).
-- **Upcoming Scope:** Hybrid semantic + metadata search (`Task 3`), relevance evaluation (`Task 4`), API & caching (`Task 5`), and final client handover (`Task 6`).
+- **Task 3 (Hybrid Search) — Completed:** Enriched the 15 coworking listings with real search terminology, regenerated embeddings, implemented hybrid lexical + semantic search with metadata filters (`src/hybrid_search.py`), and verified main and failure paths (`tests/test_hybrid_search.py`).
+- **Upcoming Scope:** Relevance evaluation (`Task 4`), API & caching (`Task 5`), and final client handover (`Task 6`).
 
 ---
 
@@ -190,9 +217,11 @@ HiveSpace-Coworking/
 ├── src/
 │   ├── __init__.py
 │   ├── catalog.py             # Catalog loader, schema validator & baseline filter
-│   └── embeddings.py          # Embedding text builder & sentence-transformers encoder
+│   ├── embeddings.py          # Embedding text builder & sentence-transformers encoder
+│   └── hybrid_search.py       # Hybrid retriever (keyword + semantic score merge & filters)
 └── tests/
     ├── __init__.py
     ├── test_catalog.py        # Main-path & failure-path catalog unit tests
-    └── test_embeddings.py     # Main-path & failure-path embedding unit tests
+    ├── test_embeddings.py     # Main-path & failure-path embedding unit tests
+    └── test_hybrid_search.py  # Main-path & failure-path hybrid search unit tests
 ```
