@@ -1,17 +1,18 @@
-# ꙮ HiveSpace Coworking — Product Data, Embeddings & Hybrid Search
+# ꙮ HiveSpace Coworking — Product Data, Embeddings, Hybrid Search & Evaluation
 
-A structured product catalog, semantic embedding pipeline, and hybrid search engine developed for **HiveSpace Coworking** (a modern coworking space). Across **Task 1 (Product Data)**, **Task 2 (Embeddings)**, and **Task 3 (Hybrid Search)**, this repository establishes a realistic, PKR-priced coworking product dataset (`data/products.json`), enforces strict schema and input validation (`src/catalog.py`), generates normalized `384`-dimensional `sentence-transformers` vectors stored in a separate file keyed by product ID (`data/embeddings.json`), combines lexical keyword matching with dense semantic vector retrieval and metadata filters (`src/hybrid_search.py`), and verifies main and failure paths through automated unit tests (`tests/test_catalog.py`, `tests/test_embeddings.py`, and `tests/test_hybrid_search.py`).
+A structured product catalog, semantic embedding pipeline, hybrid search engine, and relevance evaluation suite developed for **HiveSpace Coworking** (a modern coworking space). Across **Task 1 (Product Data)**, **Task 2 (Embeddings)**, **Task 3 (Hybrid Search)**, and **Task 4 (Relevance Evaluation)**, this repository establishes a realistic, PKR-priced coworking product dataset (`data/products.json`), enforces strict schema and input validation (`src/catalog.py`), generates normalized `384`-dimensional `sentence-transformers` vectors stored in a separate file keyed by product ID (`data/embeddings.json`), combines lexical keyword matching with dense semantic vector retrieval and metadata filters (`src/hybrid_search.py`), evaluates search quality against a 10-query ground truth set with honest non-exact-match notices (`data/eval_queries.json` and `src/evaluate.py`), and verifies main and failure paths through automated unit tests (`tests/test_catalog.py`, `tests/test_embeddings.py`, `tests/test_hybrid_search.py`, and `tests/test_evaluate.py`).
 
 ---
 
 ## 🚀 Features
 
-- **Realistic HiveSpace Product Dataset (`data/products.json`):** Contains 15 realistic coworking offerings priced in **PKR** across six operational categories (`day_pass`, `dedicated_desk`, `meeting_room`, `private_office`, `event_space`, and `addon`), enriched with real coworking search language (e.g., *"quiet hot desk near a window"*, *"private office for four with parking"*), capacities, billing units, and structured amenity tags.
+- **Realistic HiveSpace Product Dataset (`data/products.json`):** Contains 15 realistic coworking offerings priced in **PKR** across six operational categories (`day_pass`, `dedicated_desk`, `meeting_room`, `private_office`, `event_space`, and `addon`), enriched with real coworking search language (e.g., *"quiet desk for two hours near a window"*, *"private office for four with parking"*), capacities, billing units, and structured amenity tags.
 - **Schema & Value Catalog Validator (`src/catalog.py`):** Validates catalog files for existence, non-empty JSON structure, required fields (`id`, `name`, `type`, `short_description`, `price`, `billing_unit`, `capacity`, `amenities`), strict data types (rejecting boolean-as-int edge cases), duplicate IDs, positive pricing, and valid capacities.
 - **Semantic Embedding Builder (`src/embeddings.py`):** Constructs clean semantic text representations from validated coworking items and generates L2-normalized `384`-dimensional vectors using `sentence-transformers` (`all-MiniLM-L6-v2`), saving them separately in `data/embeddings.json` keyed by product ID (`HS-001` through `HS-015`).
 - **Hybrid Search Retriever (`src/hybrid_search.py`):** Runs both lexical keyword scoring (`compute_keyword_score`) and cosine semantic similarity (`compute_semantic_score`) over the HiveSpace listings, merges them via weighted linear interpolation (`hybrid_score = alpha * semantic_score + (1 - alpha) * keyword_score`, default `alpha = 0.65`), and supports structured metadata filtering (`product_type`, `min_capacity`, `max_price`).
-- **Safe Error Handling & Query Guardrails (`CatalogValidationError`):** Catches missing files, empty/malformed JSON, negative prices, unsupported product types, blank embedding inputs, invalid `alpha` weights, missing product vectors, and empty search queries with clear, actionable error messages instead of unhandled crashes.
-- **Automated Unit Test Suites (`tests/test_catalog.py`, `tests/test_embeddings.py`, `tests/test_hybrid_search.py`):** Covers both happy paths (loading the 15-item HiveSpace catalog, filtering add-ons, building embedding text and 384-dim ID-keyed vectors, hybrid ranking and metadata filtering) and failure paths (empty files, negative prices, blank embedding strings, invalid hybrid weights, and missing vector entries) using Python's built-in `unittest` framework.
+- **Relevance Evaluation & Honest Fallback Notice (`data/eval_queries.json`, `src/evaluate.py`):** Evaluates search quality over a 10-query ground truth judgment set using `Hit@1`, `Hit@K`, and `MRR`, and surfaces the smallest qualifying hourly meeting room (`HS-007`) with a plain, honest notice when no exact 6-person meeting room exists.
+- **Safe Error Handling & Query Guardrails (`CatalogValidationError`):** Catches missing files, empty/malformed JSON, negative prices, unsupported product types, blank embedding inputs, invalid `alpha` weights, missing product vectors, unknown expected product IDs, and empty search queries with clear, actionable error messages instead of unhandled crashes.
+- **Automated Unit Test Suites (`tests/test_catalog.py`, `tests/test_embeddings.py`, `tests/test_hybrid_search.py`, `tests/test_evaluate.py`):** Covers both happy paths (loading the 15-item HiveSpace catalog, filtering add-ons, building embedding text and 384-dim ID-keyed vectors, hybrid ranking and metadata filtering, evaluation metrics, and honest capacity notices) and failure paths (empty files, negative prices, blank embedding strings, invalid hybrid weights, missing vector entries, and unknown evaluation product IDs) using Python's built-in `unittest` framework.
 
 ---
 
@@ -20,7 +21,7 @@ A structured product catalog, semantic embedding pipeline, and hybrid search eng
 - **Language:** Python 3.10+ (tested on Python 3.14)
 - **Embedding Model & Library:** `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dimensional normalized embeddings)
 - **Standard Library Modules:** `json`, `math`, `re`, `pathlib`, `typing`, `unittest`, `tempfile`
-- **Data Storage Format:** Structured UTF-8 JSON (`data/products.json` & `data/embeddings.json`)
+- **Data Storage Format:** Structured UTF-8 JSON (`data/products.json`, `data/embeddings.json`, and `data/eval_queries.json`)
 
 ---
 
@@ -95,7 +96,7 @@ Every item in `data/products.json` follows a strict schema tailored for downstre
 
 ---
 
-## 🧩 Embedding Input & Hybrid Scoring Design
+## 🧩 Embedding Input, Hybrid Scoring & Evaluation Design
 
 ### 1. Embedding Input Construction (`src/embeddings.py`)
 Before generating vector embeddings from `data/products.json` (`HS-001` through `HS-015`), each coworking product is converted into a single structured text string representing what a member searches for semantically:
@@ -117,6 +118,10 @@ Each candidate listing that satisfies optional metadata filters (`product_type`,
 - **Combined Hybrid Score:**
 
   $$\text{hybrid\_score} = \alpha \cdot \text{semantic\_score} + (1 - \alpha) \cdot \text{keyword\_score} \quad (\text{default } \alpha = 0.65)$$
+
+### 3. Ground Truth & Honest Non-Exact-Match Behavior (`data/eval_queries.json`, `src/evaluate.py`)
+- Measured against a 10-query HiveSpace member judgment set (`Hit@1`, `Hit@3`, and `MRR`).
+- For queries like `"meeting room for six with a whiteboard"` where no exact 6-person meeting room exists, the system surfaces the smallest hourly meeting room that fits 6 with a whiteboard (`HS-007` — *Strategy Boardroom with Projector (10 People)*, PKR 5,000/hour), lists smaller rooms or monthly private offices as alternatives, and tells the member plainly that no 6-person meeting room exists.
 
 ---
 
@@ -154,11 +159,19 @@ python -m src.hybrid_search
 
 **Expected Output:**
 
-- Runs sample coworking queries (`"quiet hot desk near a window"` and `"private office for four with parking"`) across the 15 listings and prints top-ranked matches with `hybrid_score`, `semantic_score`, `keyword_score`, and PKR pricing:
-  - `'quiet hot desk near a window'` → Ranks `HS-001` (*Window Quiet Hot Desk Day Pass*, PKR 1,500 `per_day`, `hybrid=0.8436`) at #1.
-  - `'private office for four with parking'` → Ranks `HS-008` (*Private Office for Four with Parking*, PKR 85,000 `per_month`, `hybrid=0.9276`) at #1.
+- Runs sample coworking queries (`"quiet hot desk near a window"` and `"private office for four with parking"`) across the 15 listings and prints top-ranked matches with `hybrid_score`, `semantic_score`, `keyword_score`, and PKR pricing.
 
-### 4. Run the Unit Test Suites
+### 4. Run Relevance Evaluation & Check Metrics (Task 4)
+
+```bash
+python -m src.evaluate
+```
+
+**Expected Output:**
+
+- Loads `data/products.json`, `data/embeddings.json`, and `data/eval_queries.json`, evaluates all 10 ground truth queries (`Hit@1`, `Hit@3`, and `MRR`), prints `PASS`/`MISS` per query, and displays the plain notice for `"meeting room for six with a whiteboard"`.
+
+### 5. Run the Unit Test Suites
 
 Run individual test modules or discover all tests across the repository:
 
@@ -166,6 +179,7 @@ Run individual test modules or discover all tests across the repository:
 python -m tests.test_catalog
 python -m tests.test_embeddings
 python -m tests.test_hybrid_search
+python -m tests.test_evaluate
 ```
 
 *(Or run the full test suite at once:)*
@@ -176,7 +190,7 @@ python -m unittest discover -s tests -v
 
 **Expected Output:**
 
-- Executes all 15 unit tests (4 catalog tests + 4 embedding tests + 7 hybrid search tests) covering main paths and failure paths, reporting `Ran 15 tests ... OK`.
+- Executes all unit tests across `test_catalog.py`, `test_embeddings.py`, `test_hybrid_search.py`, and `test_evaluate.py` covering main paths and failure paths, reporting `OK`.
 
 ---
 
@@ -194,6 +208,10 @@ python -m unittest discover -s tests -v
 - **Decision:** Combine dense semantic cosine similarity (`alpha = 0.65`) with lexical token/phrase overlap (`1 - alpha = 0.35`) and apply structured metadata filters (`product_type`, `min_capacity`, `max_price`) prior to ranking.
 - **Trade-off:** Pure semantic search captures paraphrased intent (e.g., *"quiet focus space"*) but can underweight exact amenities or capacity words, whereas pure keyword search misses synonyms. Blending both signals improves precision on specific coworking requirements (like *"window"* or *"parking"*) while retaining semantic recall. The trade-off is requiring `data/embeddings.json` to be regenerated whenever `data/products.json` text changes, and tuning `alpha` as the catalog grows.
 
+### Task 4 — Returning the Smallest Qualifying Larger Room with a Plain Notice (`src/evaluate.py`)
+- **Decision:** When a member asks for a meeting room capacity that does not exist (such as a 6-person meeting room with a whiteboard), surface the smallest hourly meeting room that fits the group with the requested feature (`HS-007` — *Strategy Boardroom with Projector (10 People)*), list smaller rooms or monthly private offices as alternatives, and state plainly that no 6-person meeting room exists rather than pretending an exact match was found or returning nothing.
+- **Trade-off:** Returning a larger room rather than nothing avoids leaving a member with an empty screen when they still need a meeting space today and states the mismatch transparently. The trade-off is that returning a larger room risks a member booking more space (and higher hourly cost) than they actually need.
+
 ---
 
 ## 📋 Project Progress Summary
@@ -201,7 +219,8 @@ python -m unittest discover -s tests -v
 - **Task 1 (Product Data) — Completed:** Built a 15-item PKR-priced HiveSpace Coworking product dataset (`data/products.json`), strict catalog/query validator (`src/catalog.py`), baseline keyword/type filter, and unit tests (`tests/test_catalog.py`).
 - **Task 2 (Embeddings) — Completed:** Built semantic text construction and `all-MiniLM-L6-v2` vector generation (`src/embeddings.py`), persisted `384`-dimensional embeddings keyed by product ID (`data/embeddings.json`), and verified main and failure paths (`tests/test_embeddings.py`).
 - **Task 3 (Hybrid Search) — Completed:** Enriched the 15 coworking listings with real search terminology, regenerated embeddings, implemented hybrid lexical + semantic search with metadata filters (`src/hybrid_search.py`), and verified main and failure paths (`tests/test_hybrid_search.py`).
-- **Upcoming Scope:** Relevance evaluation (`Task 4`), API & caching (`Task 5`), and final client handover (`Task 6`).
+- **Task 4 (Relevance Evaluation) — Completed:** Built a 10-query ground truth judgment set (`data/eval_queries.json`), relevance evaluation and honest non-exact-match notice logic (`src/evaluate.py`), main/failure path tests (`tests/test_evaluate.py`), and documented the decision, trade-off, and run steps in `README.md`.
+- **Upcoming Scope:** API & caching (`Task 5`) and final client handover (`Task 6`).
 
 ---
 
@@ -213,15 +232,18 @@ HiveSpace-Coworking/
 ├── .gitignore                 # Excludes __pycache__, .venv, and local IDE artifacts
 ├── data/
 │   ├── products.json          # 15 realistic HiveSpace Coworking offerings (PKR)
-│   └── embeddings.json        # 384-dim normalized vectors keyed by product ID
+│   ├── embeddings.json        # 384-dim normalized vectors keyed by product ID
+│   └── eval_queries.json      # 10-query ground truth relevance judgment set
 ├── src/
 │   ├── __init__.py
 │   ├── catalog.py             # Catalog loader, schema validator & baseline filter
 │   ├── embeddings.py          # Embedding text builder & sentence-transformers encoder
-│   └── hybrid_search.py       # Hybrid retriever (keyword + semantic score merge & filters)
+│   ├── hybrid_search.py       # Hybrid retriever (keyword + semantic score merge & filters)
+│   └── evaluate.py            # Relevance evaluation metrics & honest non-exact-match notice
 └── tests/
     ├── __init__.py
     ├── test_catalog.py        # Main-path & failure-path catalog unit tests
     ├── test_embeddings.py     # Main-path & failure-path embedding unit tests
-    └── test_hybrid_search.py  # Main-path & failure-path hybrid search unit tests
+    ├── test_hybrid_search.py  # Main-path & failure-path hybrid search unit tests
+    └── test_evaluate.py       # Main-path & failure-path evaluation unit tests
 ```

@@ -1,0 +1,87 @@
+{
+  "dataset_name": "HiveSpace Coworking Relevance Judgment Set",
+  "version": "1.0",
+  "queries": [
+    {
+      "id": "Q-01",
+      "query": "quiet desk for two hours near a window",
+      "expected_top_id": "HS-001",
+      "relevant_ids": ["HS-001", "HS-002", "HS-004"],
+      "exact_match_available": true,
+      "notes": "HS-001 is the top quiet window hot desk option (billed per_day)."
+    },
+    {
+      "id": "Q-02",
+      "query": "silent desk with no phone calls",
+      "expected_top_id": "HS-002",
+      "relevant_ids": ["HS-002", "HS-001"],
+      "exact_match_available": true,
+      "notes": "Deep Focus Library Zone explicitly enforces a no-calls quiet zone."
+    },
+    {
+      "id": "Q-03",
+      "query": "monthly desk with dual monitors near window",
+      "expected_top_id": "HS-004",
+      "relevant_ids": ["HS-004", "HS-003"],
+      "exact_match_available": true,
+      "notes": "Window Dual-Monitor Creator Desk matches monthly cadence, monitors, and window."
+    },
+    {
+      "id": "Q-04",
+      "query": "soundproof booth for client video call",
+      "expected_top_id": "HS-005",
+      "relevant_ids": ["HS-005", "HS-006"],
+      "exact_match_available": true,
+      "notes": "Single-person soundproof acoustic booth for private calls."
+    },
+    {
+      "id": "Q-05",
+      "query": "small meeting room for four people with screen",
+      "expected_top_id": "HS-006",
+      "relevant_ids": ["HS-006", "HS-007"],
+      "exact_match_available": true,
+      "notes": "Glass Huddle Room seats 4 with a 4K presentation screen."
+    },
+    {
+      "id": "Q-06",
+      "query": "boardroom for ten with projector",
+      "expected_top_id": "HS-007",
+      "relevant_ids": ["HS-007", "HS-011"],
+      "exact_match_available": true,
+      "notes": "Strategy Boardroom seats 10 with HD projector."
+    },
+    {
+      "id": "Q-07",
+      "query": "private office for four with parking",
+      "expected_top_id": "HS-008",
+      "relevant_ids": ["HS-008", "HS-009"],
+      "exact_match_available": true,
+      "notes": "Exact match on private office, capacity 4, and reserved parking."
+    },
+    {
+      "id": "Q-08",
+      "query": "meeting room for six with a whiteboard",
+      "expected_top_id": "HS-007",
+      "relevant_ids": ["HS-007", "HS-006", "HS-010"],
+      "exact_match_available": false,
+      "expected_notice": "No 6-person meeting room exists; HS-007 is the smallest hourly meeting room that fits 6 with a whiteboard, with HS-006 (4 people) or HS-010 (monthly office) as alternatives.",
+      "notes": "No 6-person meeting room exists; system returns smallest qualifying hourly room (HS-007, capacity 10) with an honest disclosure."
+    },
+    {
+      "id": "Q-09",
+      "query": "workshop space for thirty people with projector",
+      "expected_top_id": "HS-011",
+      "relevant_ids": ["HS-011", "HS-007"],
+      "exact_match_available": true,
+      "notes": "Workshop & Seminar Hall seats 30 with dual projectors."
+    },
+    {
+      "id": "Q-10",
+      "query": "unlimited chai and coffee monthly pass",
+      "expected_top_id": "HS-015",
+      "relevant_ids": ["HS-015"],
+      "exact_match_available": true,
+      "notes": "Monthly Pantry Pass add-on."
+    }
+  ]
+}
