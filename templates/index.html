@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ space_name }} — Space Search</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #f59e0b;
+        --accent-dark: #d97706;
+        --border: #e2e8f0;
+        --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+        --shadow-hover:
+          0 18px 36px -8px rgba(15, 23, 42, 0.14),
+          0 0 0 1px rgba(245, 158, 11, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(
+          circle at top center,
+          #fffbeb 0%,
+          #f8fafc 48%,
+          #f1f5f9 100%
+        );
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .pill-tag {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #92400e;
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+
+      .brand {
+        font-size: 2.3rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 0;
+      }
+
+      .brand span {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin-top: 8px;
+        font-size: 1rem;
+      }
+
+      .search-box {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        transition:
+          box-shadow 0.25s ease,
+          border-color 0.25s ease;
+      }
+
+      .search-box:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 12px 30px rgba(245, 158, 11, 0.14);
+      }
+
+      .search-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      input[type="text"] {
+        flex: 1;
+        min-width: 240px;
+        padding: 14px 18px;
+        font-size: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        outline: none;
+        background: #ffffff;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--accent-dark);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      }
+
+      button {
+        padding: 13px 20px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 10px 22px rgba(217, 119, 6, 0.35);
+      }
+
+      .btn-secondary {
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+
+      .examples {
+        margin-top: 14px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .chip {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+
+      .chip:hover {
+        background: #fef3c7;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+      }
+
+      .notice {
+        margin-top: 18px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        color: #78350f;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .meta-bar {
+        margin: 24px 0 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        opacity: 1;
+        animation: cardPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition:
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.24s ease;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .card:hover {
+        transform: translateY(-7px) scale(1.015);
+        box-shadow: var(--shadow-hover);
+        border-color: #fbbf24;
+      }
+
+      .card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        transition:
+          background 0.22s ease,
+          color 0.22s ease;
+      }
+
+      .card:hover .badge {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .card h3 {
+        margin: 12px 0 8px;
+        font-size: 1.08rem;
+        line-height: 1.35;
+        transition: color 0.2s ease;
+      }
+
+      .card:hover h3 {
+        color: #b45309;
+      }
+
+      .desc {
+        font-size: 0.89rem;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+
+      .card-footer {
+        border-top: 1px solid #f1f5f9;
+        padding-top: 12px;
+      }
+
+      .price {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+
+      .scores {
+        margin-top: 6px;
+        font-size: 0.79rem;
+        color: var(--muted);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        background: #ffffff;
+        border-radius: 18px;
+        max-width: 520px;
+        width: 100%;
+        padding: 26px;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+        animation: cardPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .close-btn {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+
+      .amenity-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+      }
+
+      .amenity-pill {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        color: #334155;
+      }
+
+      @keyframes cardPopIn {
+        from {
+          opacity: 0.2;
+          transform: translateY(12px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="pill-tag">Hybrid Semantic Search</div>
+        <h1 class="brand">HiveSpace <span>Coworking</span></h1>
+        <p class="subtitle">
+          Describe your ideal desk, meeting room, or office in plain English
+        </p>
+      </header>
+
+      <div class="search-box">
+        <div class="search-row">
+          <input
+            id="queryInput"
+            type="text"
+            placeholder="What do you need? e.g. quiet hot desk near a window"
+          />
+          <button class="btn-primary" onclick="runSearch()">
+            Search Spaces
+          </button>
+          <button class="btn-secondary" onclick="loadCatalogView()">
+            View Full Catalog
+          </button>
+        </div>
+        <div class="examples">
+          <span>Try:</span>
+          <span
+            class="chip"
+            onclick="quickSearch('quiet hot desk near a window')"
+            >quiet hot desk near a window</span
+          >
+          <span
+            class="chip"
+            onclick="quickSearch('private office for four with parking')"
+            >private office for four with parking</span
+          >
+          <span
+            class="chip"
+            onclick="quickSearch('meeting room for six with a whiteboard')"
+            >meeting room for six with a whiteboard</span
+          >
+          <span
+            class="chip"
+            onclick="quickSearch('unlimited chai and coffee monthly pass')"
+            >unlimited chai and coffee</span
+          >
+        </div>
+      </div>
+
+      <div id="noticeArea"></div>
+      <div id="metaBar" class="meta-bar"></div>
+      <div id="resultsGrid" class="grid"></div>
+    </div>
+
+    <div id="detailModal" class="modal-backdrop" onclick="closeModal()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <span id="modalBadge" class="badge"></span>
+            <h2
+              id="modalTitle"
+              style="margin: 10px 0 6px; font-size: 1.3rem"
+            ></h2>
+          </div>
+          <button class="close-btn" onclick="closeModal()">Close</button>
+        </div>
+        <p id="modalDesc" class="desc" style="font-size: 0.95rem"></p>
+        <div id="modalPrice" class="price" style="font-size: 1.15rem"></div>
+        <div
+          id="modalCapacity"
+          class="scores"
+          style="margin-top: 6px; font-size: 0.88rem"
+        ></div>
+        <div id="modalAmenities" class="amenity-list"></div>
+      </div>
+    </div>
+
+    <script>
+      const input = document.getElementById("queryInput");
+      let fullCatalogMap = {};
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runSearch();
+      });
+
+      function quickSearch(q) {
+        input.value = q;
+        runSearch();
+      }
+
+      function openSpaceModal(id) {
+        const item = fullCatalogMap[id];
+        if (!item) return;
+        document.getElementById("modalBadge").textContent =
+          `${item.id} • ${(item.type || "").replaceAll("_", " ")}`;
+        document.getElementById("modalTitle").textContent = item.name || "";
+        document.getElementById("modalDesc").textContent =
+          item.short_description || "";
+        document.getElementById("modalPrice").textContent =
+          `PKR ${Number(item.price || 0).toLocaleString()} (${(item.billing_unit || "").replaceAll("_", " ")})`;
+        const cap = Number(item.capacity || 1);
+        document.getElementById("modalCapacity").textContent =
+          `Capacity: ${cap} ${cap === 1 ? "person" : "people"}`;
+        document.getElementById("modalAmenities").innerHTML = (
+          item.amenities || []
+        )
+          .map(
+            (a) =>
+              `<span class="amenity-pill">${String(a).replaceAll("_", " ")}</span>`,
+          )
+          .join("");
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+
+      async function runSearch() {
+        const q = input.value.trim();
+        if (!q) {
+          document.getElementById("noticeArea").innerHTML =
+            '<div class="notice">Please enter what you need in the search box above.</div>';
+          return;
+        }
+        document.getElementById("noticeArea").innerHTML = "";
+        document.getElementById("metaBar").textContent =
+          "Searching HiveSpace offerings...";
+        try {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+
+          if (!res.ok) {
+            document.getElementById("noticeArea").innerHTML =
+              `<div class="notice">${data.error || "Search error"}</div>`;
+            document.getElementById("resultsGrid").innerHTML = "";
+            return;
+          }
+
+          document.getElementById("noticeArea").innerHTML = data.notice
+            ? `<div class="notice"><strong>Heads up:</strong> ${data.notice}</div>`
+            : "";
+
+          document.getElementById("metaBar").textContent =
+            `Showing top ${data.count} matches • Cache hit: ${data.cache && data.cache.search_result_hit ? "Yes" : "No"} (Click any card for details)`;
+
+          document.getElementById("resultsGrid").innerHTML = (
+            data.results || []
+          )
+            .map(
+              (item, idx) => `
+          <div class="card" onclick="openSpaceModal('${item.id}')">
+            <div>
+              <span class="badge">#${idx + 1} • ${(item.type || "").replaceAll("_", " ")}</span>
+              <h3>${item.name}</h3>
+              <p class="desc">${item.short_description || ""}</p>
+            </div>
+            <div class="card-footer">
+              <div class="price">PKR ${Number(item.price || 0).toLocaleString()} <span style="font-weight:400;color:#64748b;">(${(item.billing_unit || "").replaceAll("_", " ")})</span></div>
+              <div class="scores">Capacity: ${item.capacity} • Hybrid: ${Number(item.hybrid_score || 0).toFixed(3)} (Sem: ${Number(item.semantic_score || 0).toFixed(2)}, KW: ${Number(item.keyword_score || 0).toFixed(2)})</div>
+            </div>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          document.getElementById("noticeArea").innerHTML =
+            `<div class="notice">Could not reach /api/search. Make sure <code>python app.py</code> is running. (${err.message})</div>`;
+        }
+      }
+
+      async function loadCatalogView() {
+        document.getElementById("noticeArea").innerHTML = "";
+        document.getElementById("metaBar").textContent =
+          "Loading full HiveSpace catalog...";
+        try {
+          const res = await fetch("/api/catalog");
+          const data = await res.json();
+          if (!res.ok) {
+            document.getElementById("noticeArea").innerHTML =
+              `<div class="notice">${data.error || "Could not load catalog."}</div>`;
+            return;
+          }
+          const products = data.products || [];
+          fullCatalogMap = {};
+          products.forEach((p) => {
+            fullCatalogMap[p.id] = p;
+          });
+
+          document.getElementById("metaBar").textContent =
+            `Full Catalog (${products.length} spaces & add-ons in PKR • Click any card for details)`;
+
+          document.getElementById("resultsGrid").innerHTML = products
+            .map(
+              (item) => `
+          <div class="card" onclick="openSpaceModal('${item.id}')">
+            <div>
+              <span class="badge">${item.id} • ${(item.type || "").replaceAll("_", " ")}</span>
+              <h3>${item.name}</h3>
+              <p class="desc">${item.short_description || ""}</p>
+            </div>
+            <div class="card-footer">
+              <div class="price">PKR ${Number(item.price || 0).toLocaleString()} <span style="font-weight:400;color:#64748b;">(${(item.billing_unit || "").replaceAll("_", " ")})</span></div>
+              <div class="scores">Capacity: ${item.capacity} • ${(item.amenities || []).length} amenities</div>
+            </div>
+          </div>
+        `,
+            )
+            .join("");
+        } catch (err) {
+          document.getElementById("noticeArea").innerHTML =
+            `<div class="notice">Could not reach /api/catalog. Make sure <code>python app.py</code> is running. (${err.message})</div>`;
+        }
+      }
+
+      loadCatalogView();
+    </script>
+  </body>
+</html>
