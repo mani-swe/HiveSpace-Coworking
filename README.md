@@ -84,13 +84,21 @@ Open **`http://127.0.0.1:5000`** in your browser to:
 - Search naturally in **"What do you need?"** (e.g., *"quiet hot desk near a window"*, *"private office for four with parking"*, *"meeting room for six with a whiteboard"*).
 - Click **"View Full Catalog"** to explore all 15 HiveSpace offerings and inspect amenities in a detail modal.
 
-### 2. Run the End-to-End Pipeline Smoke Check (Query → Retrieval → Cache → Lookup)
+### 2. Demo Video
+
+Since the project uses heavy transformer models (`sentence-transformers`) that exceed standard free-tier deployment memory limits, a complete walkthrough and live demonstration of the system is available below:
+
+```text
+https://drive.google.com/file/d/1MkR0nhAESfWhDiuRjCrWItQdVflxxIdR/view?usp=drive_link
+```
+
+### 3. Run the End-to-End Pipeline Smoke Check (Query → Retrieval → Cache → Lookup)
 
 ```bash
 python -c "from src.api import search_spaces, get_space_by_id; from src.cache import SearchCache; c = SearchCache(); r1 = search_spaces('quiet hot desk near a window', cache=c); r2 = search_spaces('quiet hot desk near a window', cache=c); print('TOP 1:', r1['results'][0]); print('1ST CACHE:', r1['cache']); print('2ND CACHE:', r2['cache']); print('LOOKUP:', get_space_by_id(r1['results'][0]['id'])['name'])"
 ```
 
-### 3. Run Individual CLI Modules
+### 4. Run Individual CLI Modules
 
 ```bash
 python -m src.catalog         # Validate the 15-item PKR product catalog
@@ -100,7 +108,7 @@ python -m src.evaluate        # Run relevance benchmark (Hit@1, Hit@3, MRR)
 python -m src.api             # Run cached search & space ID lookup demo
 ```
 
-### 4. Run the Full Automated Test Suite
+### 5. Run the Full Automated Test Suite
 
 ```bash
 python -m unittest discover -s tests -v
